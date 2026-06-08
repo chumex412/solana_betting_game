@@ -50,21 +50,21 @@ If the house never resolves a bet, the player can call `refund_bet` after **1 00
 
 ## Program accounts
 
-| Account | Type | Seeds | Description |
-|---------|------|-------|-------------|
-| `vault` | `SystemAccount` | `["vault", house]` | House-controlled SOL reserve |
-| `bet` | `BetConfig` | `["bet", vault, player, seed_le_bytes]` | Per-bet state PDA |
+| Account | Type            | Seeds                                   | Description                  |
+| ------- | --------------- | --------------------------------------- | ---------------------------- |
+| `vault` | `SystemAccount` | `["vault", house]`                      | House-controlled SOL reserve |
+| `bet`   | `BetConfig`     | `["bet", vault, player, seed_le_bytes]` | Per-bet state PDA            |
 
 ### `BetConfig` fields
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `player` | `Pubkey` | Player who placed the bet |
-| `seed` | `u128` | Nonce chosen by the player; must match oracle |
-| `slot` | `u64` | Slot the bet was placed (refund timeout reference) |
-| `amount` | `u64` | Lamports deposited |
-| `roll` | `u8` | Target roll (1–99); player wins when `dice < roll` |
-| `bump` | `u8` | PDA canonical bump |
+| Field    | Type     | Description                                        |
+| -------- | -------- | -------------------------------------------------- |
+| `player` | `Pubkey` | Player who placed the bet                          |
+| `seed`   | `u128`   | Nonce chosen by the player; must match oracle      |
+| `slot`   | `u64`    | Slot the bet was placed (refund timeout reference) |
+| `amount` | `u64`    | Lamports deposited                                 |
+| `roll`   | `u8`     | Target roll (1–99); player wins when `dice < roll` |
+| `bump`   | `u8`     | PDA canonical bump                                 |
 
 ---
 
@@ -74,9 +74,9 @@ If the house never resolves a bet, the player can call `refund_bet` after **1 00
 
 House funds the vault with `amount` lamports.
 
-| Account | Role |
-|---------|------|
-| `house` | Signer, payer |
+| Account | Role                    |
+| ------- | ----------------------- |
+| `house` | Signer, payer           |
 | `vault` | PDA — receives lamports |
 
 ### `place_bet(seed: u128, roll: u8, amount: u64)`
@@ -87,24 +87,24 @@ Player picks a roll target and deposits `amount` lamports into the vault.
 - `seed` is a nonce that ties the bet to a specific oracle commit.
 - A `BetConfig` PDA is created and rent is paid by the player.
 
-| Account | Role |
-|---------|------|
-| `player` | Signer, payer |
-| `house` | Identifies which vault to use |
-| `vault` | PDA — receives bet deposit |
-| `bet` | PDA — created, stores bet state |
+| Account  | Role                            |
+| -------- | ------------------------------- |
+| `player` | Signer, payer                   |
+| `house`  | Identifies which vault to use   |
+| `vault`  | PDA — receives bet deposit      |
+| `bet`    | PDA — created, stores bet state |
 
 ### `resolve_bet()`
 
 House resolves the bet. Must be called as **instruction index ≥ 1** in a transaction where the previous instruction carries a serialised `DiceOracle`.
 
-| Account | Role |
-|---------|------|
-| `house` | Signer |
-| `player` | Receives payout or rent reclaim |
-| `vault` | PDA — source of payout |
-| `bet` | PDA — read then closed |
-| `instruction_sysvar` | Auto-resolved |
+| Account              | Role                            |
+| -------------------- | ------------------------------- |
+| `house`              | Signer                          |
+| `player`             | Receives payout or rent reclaim |
+| `vault`              | PDA — source of payout          |
+| `bet`                | PDA — read then closed          |
+| `instruction_sysvar` | Auto-resolved                   |
 
 Errors: `MissingOracleInstruction`, `InvalidOracleData`
 
@@ -112,12 +112,12 @@ Errors: `MissingOracleInstruction`, `InvalidOracleData`
 
 Player reclaims deposit after the house fails to resolve within 1 000 slots.
 
-| Account | Role |
-|---------|------|
-| `player` | Signer, receives refund |
-| `house` | Identifies which vault to drain |
-| `vault` | PDA — source of refund |
-| `bet` | PDA — read then closed |
+| Account  | Role                            |
+| -------- | ------------------------------- |
+| `player` | Signer, receives refund         |
+| `house`  | Identifies which vault to drain |
+| `vault`  | PDA — source of refund          |
+| `bet`    | PDA — read then closed          |
 
 Error: `TimeoutNotReached`
 
@@ -125,23 +125,23 @@ Error: `TimeoutNotReached`
 
 ## Error codes
 
-| Code | Name | Description |
-|------|------|-------------|
-| 6000 | `MathOverflow` | Arithmetic overflow in payout calculation |
-| 6001 | `TimeoutNotReached` | Refund called before 1 000 slots have elapsed |
-| 6002 | `MissingOracleInstruction` | No oracle instruction precedes `resolve_bet` |
-| 6003 | `InvalidOracleData` | Oracle data is malformed or nonce doesn't match bet seed |
+| Code | Name                       | Description                                              |
+| ---- | -------------------------- | -------------------------------------------------------- |
+| 6000 | `MathOverflow`             | Arithmetic overflow in payout calculation                |
+| 6001 | `TimeoutNotReached`        | Refund called before 1 000 slots have elapsed            |
+| 6002 | `MissingOracleInstruction` | No oracle instruction precedes `resolve_bet`             |
+| 6003 | `InvalidOracleData`        | Oracle data is malformed or nonce doesn't match bet seed |
 
 ---
 
 ## Constants
 
-| Constant | Value | Description |
-|----------|-------|-------------|
-| `HOUSE_EDGE_BASIS_POINT` | `150` | 1.5% house cut on winning bets |
-| `MIN_BET_LAMPORTS` | `10_000_000` | 0.01 SOL minimum bet |
-| `MIN_ROLL` | `1` | Lowest valid roll target |
-| `MAX_ROLL` | `99` | Highest valid roll target |
+| Constant                 | Value        | Description                    |
+| ------------------------ | ------------ | ------------------------------ |
+| `HOUSE_EDGE_BASIS_POINT` | `150`        | 1.5% house cut on winning bets |
+| `MIN_BET_LAMPORTS`       | `10_000_000` | 0.01 SOL minimum bet           |
+| `MIN_ROLL`               | `1`          | Lowest valid roll target       |
+| `MAX_ROLL`               | `99`         | Highest valid roll target      |
 
 ---
 
@@ -168,15 +168,15 @@ anchor test
 
 The test suite covers:
 
-| Test | What it checks |
-|------|----------------|
-| `initialize` | Vault receives exact HOUSE_FUND lamports |
-| `place_bet` | BetConfig PDA created with correct fields; player balance decreases |
-| `resolve_bet: win` | Player receives payout ≥ expected; bet account closed |
-| `resolve_bet: loss` | Vault balance increases; bet account closed |
-| `resolve_bet: wrong nonce` | `InvalidOracleData` error returned |
-| `resolve_bet: no oracle ix` | `MissingOracleInstruction` error returned |
-| `refund_bet: too early` | `TimeoutNotReached` error returned |
+| Test                        | What it checks                                                      |
+| --------------------------- | ------------------------------------------------------------------- |
+| `initialize`                | Vault receives exact HOUSE_FUND lamports                            |
+| `place_bet`                 | BetConfig PDA created with correct fields; player balance decreases |
+| `resolve_bet: win`          | Player receives payout ≥ expected; bet account closed               |
+| `resolve_bet: loss`         | Vault balance increases; bet account closed                         |
+| `resolve_bet: wrong nonce`  | `InvalidOracleData` error returned                                  |
+| `resolve_bet: no oracle ix` | `MissingOracleInstruction` error returned                           |
+| `refund_bet: too early`     | `TimeoutNotReached` error returned                                  |
 
 ### Deploy (localnet)
 
@@ -204,3 +204,7 @@ programs/solana_dice_game/src/
 tests/
 └── solana_dice_game.ts      # Integration tests (Mocha + Chai)
 ```
+
+## Screenshot
+
+![Screenshot of the result of anchor test](https://res.cloudinary.com/da8vqkdmt/image/upload/v1780921255/Screen_Shot_2026-06-08_at_1.16.16_PM_cr820k.png)

@@ -1,11 +1,7 @@
 use anchor_lang::{
     prelude::*,
-    solana_program::{
-        hash::hashv,
-        sysvar::{
-            instructions::{load_current_index_checked, load_instruction_at_checked},
-            ID as SYSTEM_ID,
-        },
+    solana_program::sysvar::{
+        instructions::{load_current_index_checked, load_instruction_at_checked, ID as INSTRUCTIONS_ID},
     },
     system_program::{transfer, Transfer},
 };
@@ -17,6 +13,7 @@ pub struct ResolveBet<'info> {
     #[account(mut)]
     pub house: Signer<'info>,
     /// CHECK: player receiving funds
+    #[account(mut)]
     pub player: UncheckedAccount<'info>,
     #[account(
         mut,
@@ -32,7 +29,7 @@ pub struct ResolveBet<'info> {
     )]
     pub bet: Account<'info, BetConfig>,
     /// CHECK: sysvar
-    #[account(address = SYSTEM_ID)]
+    #[account(address = INSTRUCTIONS_ID)]
     pub instruction_sysvar: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
@@ -45,8 +42,11 @@ impl<'info> ResolveBet<'info> {
         let oracle_ix = load_instruction_at_checked(current_idx - 1, &self.instruction_sysvar)
             .map_err(|_| Error::MissingOracleInstruction)?;
 
-        let oracle =
-            DiceOracle::try_from_slice(&oracle_ix.data).map_err(|_| Error::InvalidOracleData)?;
+        // Skip the 8-byte Anchor instruction discriminator
+        let oracle = DiceOracle::try_from_slice(
+            oracle_ix.data.get(8..).ok_or(Error::InvalidOracleData)?,
+        )
+        .map_err(|_| Error::InvalidOracleData)?;
 
         require!(oracle.nonce == self.bet.seed, Error::InvalidOracleData);
 

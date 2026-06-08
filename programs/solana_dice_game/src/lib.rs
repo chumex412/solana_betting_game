@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-declare_id!("3RZ3bqgGFdNATvEprY3uNX7iGYwxeMHuPQ2qaYHpMsB7");
+declare_id!("FYHjJwFRmJmYRFFq1374taGAjHNSaUBQFyV1gb7yM3BP");
 
 pub mod error;
 pub mod instructions;
@@ -16,6 +16,10 @@ pub mod solana_dice_game {
 
     pub fn initialize(ctx: Context<Initialize>, amount: u64) -> Result<()> {
         ctx.accounts.init(amount)
+    }
+
+    pub fn oracle_result(_ctx: Context<OracleResult>, _roll: u8, _nonce: u128) -> Result<()> {
+        Ok(())
     }
 
     pub fn place_bet(ctx: Context<PlaceBet>, seed: u128, roll: u8, amount: u64) -> Result<()> {
